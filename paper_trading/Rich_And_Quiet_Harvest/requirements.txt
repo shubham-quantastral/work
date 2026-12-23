@@ -1,0 +1,7 @@
+boto3
+pandas
+numpy
+pyarrow
+s3fs
+python-dotenv
+websockets

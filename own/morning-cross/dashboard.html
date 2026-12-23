@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Morning Cross Scanner — Dashboard</title>
+<script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f1117; color: #e0e0e0; padding: 24px; }
+  h1 { text-align: center; font-size: 1.6rem; margin-bottom: 6px; color: #fff; }
+  .subtitle { text-align: center; color: #888; font-size: 0.85rem; margin-bottom: 24px; }
+  .section-title { font-size: 1.15rem; font-weight: 700; margin: 28px 0 14px; padding-bottom: 8px; border-bottom: 2px solid #2a2d38; }
+  .section-title.signals { color: #60a5fa; }
+  .section-title.sequential { color: #c084fc; }
+  .count { font-weight: 400; font-size: 0.85rem; color: #888; margin-left: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .card { background: #1a1d28; border-radius: 10px; padding: 18px; border-left: 4px solid; transition: transform 0.15s; }
+  .card:hover { transform: translateY(-2px); }
+  .card.bullish { border-left-color: #22c55e; }
+  .card.bearish { border-left-color: #ef4444; }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .symbol { font-size: 1.2rem; font-weight: 700; }
+  .card.bullish .symbol { color: #4ade80; }
+  .card.bearish .symbol { color: #f87171; }
+  .badge { font-size: 0.7rem; font-weight: 600; padding: 3px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .badge.bullish { background: rgba(34,197,94,0.15); color: #4ade80; }
+  .badge.bearish { background: rgba(239,68,68,0.15); color: #f87171; }
+  .chart-container { width: 100%; height: 220px; margin-bottom: 10px; border-radius: 6px; overflow: hidden; }
+  .card-row { display: flex; justify-content: space-between; padding: 3px 0; font-size: 0.8rem; }
+  .card-row .label { color: #888; }
+  .card-row .value { color: #e0e0e0; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .divider { border: none; border-top: 1px solid #2a2d38; margin: 6px 0; }
+  .scan-time { font-size: 0.72rem; color: #666; text-align: right; margin-top: 6px; }
+  .empty { color: #555; font-size: 0.9rem; padding: 20px; text-align: center; }
+  .er-strong { color: #4ade80; }
+  .er-moderate { color: #facc15; }
+  .er-weak { color: #f87171; }
+  .status { text-align: center; color: #555; font-size: 0.78rem; margin-bottom: 16px; }
+  .legend { display: flex; gap: 14px; justify-content: center; margin-bottom: 2px; font-size: 0.7rem; }
+  .legend span { display: flex; align-items: center; gap: 4px; color: #888; }
+  .legend-dot { width: 10px; height: 3px; border-radius: 1px; display: inline-block; }
+</style>
+</head>
+<body>
+
+<h1>Morning Cross Scanner</h1>
+<p class="subtitle">EMA / SMA Crossover Dashboard</p>
+<div class="legend">
+  <span><span class="legend-dot" style="background:#facc15"></span>MA(2)</span>
+  <span><span class="legend-dot" style="background:#60a5fa"></span>EMA(11)</span>
+  <span><span class="legend-dot" style="background:#ef4444"></span>SMA(21)</span>
+</div>
+<p class="status" id="status">Loading...</p>
+
+<div id="signalsSection">
+  <div class="section-title signals">EMA x SMA Crossover Signals <span class="count" id="signalsCount"></span></div>
+  <div class="grid" id="signalsGrid"><div class="empty">Loading signals...</div></div>
+</div>
+
+<div id="sequentialSection">
+  <div class="section-title sequential">Sequential MA(2) x EMA x SMA Signals <span class="count" id="seqCount"></span></div>
+  <div class="grid" id="seqGrid"><div class="empty">Loading sequential signals...</div></div>
+</div>
+
+<script>
+function parseCSV(text) {
+  const lines = text.trim().split('\n');
+  if (lines.length < 2) return [];
+  const headers = lines[0].split(',');
+  return lines.slice(1).map(line => {
+    const vals = line.split(',');
+    const obj = {};
+    headers.forEach((h, i) => obj[h.trim()] = (vals[i] || '').trim());
+    return obj;
+  });
+}
+
+function erClass(val) {
+  const n = parseFloat(val);
+  if (n > 0.6) return 'er-strong';
+  if (n >= 0.3) return 'er-moderate';
+  return 'er-weak';
+}
+
+function dedup(rows) {
+  const seen = new Set();
+  return rows.filter(r => {
+    const key = r.symbol + '|' + r.direction + '|' + (r.cross_time || r.sma_cross_time || '');
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+let cardCounter = 0;
+
+function renderSignalCard(r) {
+  const dir = r.direction.toLowerCase();
+  const arrow = dir === 'bullish' ? '&#x25B2;' : '&#x25BC;';
+  const chartId = `chart-sig-${cardCounter++}`;
+  return `
+    <div class="card ${dir}">
+      <div class="card-header">
+        <span class="symbol">${arrow} ${r.symbol}</span>
+        <span class="badge ${dir}">${r.direction}</span>
+      </div>
+      <div class="chart-container" id="${chartId}" data-symbol="${r.symbol}"></div>
+      <div class="card-row"><span class="label">Close</span><span class="value">₹${parseFloat(r.close).toLocaleString('en-IN', {minimumFractionDigits:2})}</span></div>
+      <div class="card-row"><span class="label">EMA</span><span class="value">${parseFloat(r.ema).toFixed(2)}</span></div>
+      <div class="card-row"><span class="label">SMA</span><span class="value">${parseFloat(r.sma).toFixed(2)}</span></div>
+      <hr class="divider">
+      <div class="card-row"><span class="label">Cross Time</span><span class="value">${r.cross_time || 'N/A'}</span></div>
+      <div class="card-row"><span class="label">Candles Ago</span><span class="value">${r.candles_ago}</span></div>
+      <div class="card-row"><span class="label">Efficiency Ratio</span><span class="value ${erClass(r.efficiency_ratio)}">${r.efficiency_ratio}</span></div>
+      <div class="card-row"><span class="label">Pre-Cross ER</span><span class="value">${r.pre_cross_er}</span></div>
+      <div class="card-row"><span class="label">Pre-Cross Spread</span><span class="value">${r.pre_cross_spread_pct}%</span></div>
+      <div class="scan-time">${r.scan_time}</div>
+    </div>`;
+}
+
+function renderSeqCard(r) {
+  const dir = r.direction.toLowerCase();
+  const arrow = dir === 'bullish' ? '&#x25B2;&#x25B2;' : '&#x25BC;&#x25BC;';
+  const chartId = `chart-seq-${cardCounter++}`;
+  return `
+    <div class="card ${dir}">
+      <div class="card-header">
+        <span class="symbol">${arrow} ${r.symbol}</span>
+        <span class="badge ${dir}">${r.direction}</span>
+      </div>
+      <div class="chart-container" id="${chartId}" data-symbol="${r.symbol}"></div>
+      <div class="card-row"><span class="label">Close</span><span class="value">₹${parseFloat(r.close).toLocaleString('en-IN', {minimumFractionDigits:2})}</span></div>
+      <div class="card-row"><span class="label">MA(2)</span><span class="value">${parseFloat(r.ma2).toFixed(2)}</span></div>
+      <div class="card-row"><span class="label">EMA</span><span class="value">${parseFloat(r.ema).toFixed(2)}</span></div>
+      <div class="card-row"><span class="label">SMA</span><span class="value">${parseFloat(r.sma).toFixed(2)}</span></div>
+      <hr class="divider">
+      <div class="card-row"><span class="label">EMA Cross</span><span class="value">${r.ema_cross_time || 'N/A'}</span></div>
+      <div class="card-row"><span class="label">SMA Cross</span><span class="value">${r.sma_cross_time || 'N/A'}</span></div>
+      <div class="card-row"><span class="label">Candles Ago</span><span class="value">${r.candles_ago}</span></div>
+      <div class="card-row"><span class="label">ER(5)</span><span class="value ${erClass(r.efficiency_ratio_5)}">${r.efficiency_ratio_5}</span></div>
+      <div class="scan-time">${r.scan_time}</div>
+    </div>`;
+}
+
+async function loadCSV(url) {
+  try {
+    const resp = await fetch(url + '?t=' + Date.now());
+    if (!resp.ok) return [];
+    const text = await resp.text();
+    return dedup(parseCSV(text));
+  } catch (e) {
+    return [];
+  }
+}
+
+async function loadChartData(symbol) {
+  try {
+    const resp = await fetch(`signals/charts/${symbol}.json?t=${Date.now()}`);
+    if (!resp.ok) return null;
+    return await resp.json();
+  } catch (e) {
+    return null;
+  }
+}
+
+function createChart(containerId, data) {
+  const container = document.getElementById(containerId);
+  if (!container || !data || data.length === 0) return;
+
+  const chart = LightweightCharts.createChart(container, {
+    width: container.clientWidth,
+    height: 220,
+    layout: { background: { color: '#13151e' }, textColor: '#888' },
+    grid: { vertLines: { color: '#1e2030' }, horzLines: { color: '#1e2030' } },
+    crosshair: { mode: LightweightCharts.CrosshairMode.Magnet },
+    rightPriceScale: { borderColor: '#2a2d38' },
+    timeScale: { borderColor: '#2a2d38', timeVisible: true, secondsVisible: false },
+  });
+
+  const candleSeries = chart.addSeries(LightweightCharts.CandlestickSeries, {
+    upColor: '#22c55e', downColor: '#ef4444',
+    borderUpColor: '#22c55e', borderDownColor: '#ef4444',
+    wickUpColor: '#22c55e', wickDownColor: '#ef4444',
+  });
+  candleSeries.setData(data.map(d => ({
+    time: d.time, open: d.open, high: d.high, low: d.low, close: d.close,
+  })));
+
+  // MA(2) — yellow
+  const ma2Data = data.filter(d => d.ma2 !== undefined).map(d => ({ time: d.time, value: d.ma2 }));
+  if (ma2Data.length > 0) {
+    const ma2Series = chart.addSeries(LightweightCharts.LineSeries, { color: '#facc15', lineWidth: 1, priceLineVisible: false, lastValueVisible: false });
+    ma2Series.setData(ma2Data);
+  }
+
+  // EMA — blue
+  const emaData = data.filter(d => d.ema !== undefined).map(d => ({ time: d.time, value: d.ema }));
+  if (emaData.length > 0) {
+    const emaSeries = chart.addSeries(LightweightCharts.LineSeries, { color: '#60a5fa', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false });
+    emaSeries.setData(emaData);
+  }
+
+  // SMA — red
+  const smaData = data.filter(d => d.sma !== undefined).map(d => ({ time: d.time, value: d.sma }));
+  if (smaData.length > 0) {
+    const smaSeries = chart.addSeries(LightweightCharts.LineSeries, { color: '#ef4444', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false });
+    smaSeries.setData(smaData);
+  }
+
+  chart.timeScale().fitContent();
+
+  new ResizeObserver(() => {
+    chart.applyOptions({ width: container.clientWidth });
+  }).observe(container);
+}
+
+async function loadAll() {
+  const [signals, sequential] = await Promise.all([
+    loadCSV('signals/signals.csv'),
+    loadCSV('signals/sequential.csv'),
+  ]);
+
+  const signalsGrid = document.getElementById('signalsGrid');
+  document.getElementById('signalsCount').textContent = `(${signals.length})`;
+  signalsGrid.innerHTML = signals.length
+    ? signals.map(renderSignalCard).join('')
+    : '<div class="empty">No crossover signals found</div>';
+
+  const seqGrid = document.getElementById('seqGrid');
+  document.getElementById('seqCount').textContent = `(${sequential.length})`;
+  seqGrid.innerHTML = sequential.length
+    ? sequential.map(renderSeqCard).join('')
+    : '<div class="empty">No sequential signals found</div>';
+
+  // Load charts for all signal cards
+  const allChartContainers = document.querySelectorAll('.chart-container');
+  const loaded = new Set();
+  const chartCache = {};
+
+  for (const el of allChartContainers) {
+    const symbol = el.dataset.symbol;
+    if (!symbol) continue;
+
+    if (!chartCache[symbol] && !loaded.has(symbol)) {
+      loaded.add(symbol);
+      chartCache[symbol] = await loadChartData(symbol);
+    }
+
+    if (chartCache[symbol]) {
+      createChart(el.id, chartCache[symbol]);
+    } else {
+      el.innerHTML = '<div style="color:#444;font-size:0.75rem;text-align:center;padding-top:90px;">No chart data</div>';
+    }
+  }
+
+  const now = new Date().toLocaleTimeString();
+  document.getElementById('status').textContent = `Last loaded: ${now}`;
+}
+
+loadAll();
+</script>
+</body>
+</html>

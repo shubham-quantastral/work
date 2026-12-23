@@ -1,0 +1,20 @@
+# Secrets
+.env
+
+# Vendored client framework (lives in test_execution / EC2, not this repo --
+# see config.SAMPLE_STRATEGY_PATH to point at wherever it's actually checked out)
+sample_strategy/
+
+# Generated at runtime -- local paper-trade logs, daily_history.csv,
+# open_position.json, pending_signal.json (also synced to S3)
+paper_trades/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.venv/
+
+# Editor / OS
+.DS_Store

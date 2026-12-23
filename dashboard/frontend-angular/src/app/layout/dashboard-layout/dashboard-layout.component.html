@@ -1,0 +1,51 @@
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>QuantAstral</h2>
+    </div>
+
+    <div class="nav-menu">
+      @if (showTradeReports) {
+        <div class="nav-accordion">
+          <div class="nav-accordion-header" (click)="toggleTradeReports()">
+            <span>Trade Reports</span>
+            <span style="font-size: 0.65rem;">{{ tradeReportsExpanded() ? '▲' : '▼' }}</span>
+          </div>
+          <ul class="nav-accordion-content" [class.expanded]="tradeReportsExpanded()">
+            @for (link of tradeReportLinks; track link.path) {
+              <li class="nav-item" routerLink="{{ link.path }}" routerLinkActive="active">{{ link.label }}</li>
+            }
+          </ul>
+        </div>
+      } @else if (profile() === null) {
+        <div class="loading" style="padding: 20px; font-size: 0.9rem;">Loading menu...</div>
+      }
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-profile">
+        <div class="avatar">👤</div>
+        <div class="user-details">
+          <span class="user-name">{{ profile()?.username ?? 'Loading...' }}</span>
+          <span class="user-role">{{ profile()?.is_staff ? 'Administrator' : 'Standard User' }}</span>
+        </div>
+      </div>
+
+      @if (profile()?.is_staff) {
+        <a routerLink="/account-holders" class="btn-logout" style="text-align:center; text-decoration:none; margin-bottom:8px; border-color: var(--glass-border); color: var(--text-main);">Account Holders</a>
+        <a routerLink="/logics" class="btn-logout" style="text-align:center; text-decoration:none; margin-bottom:8px; border-color: var(--glass-border); color: var(--text-main);">Logics</a>
+      }
+
+      <div class="sidebar-options" style="display: flex; gap: 8px;">
+        <button class="btn-logout" style="flex:1; border-color: var(--glass-border); color: var(--text-main);" (click)="settingsOpen.set(true)">⚙ Settings</button>
+        <button class="btn-logout" style="flex:1;" (click)="logout()">Logout</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>
+
+<app-settings-modal [open]="settingsOpen()" (closed)="settingsOpen.set(false)"></app-settings-modal>

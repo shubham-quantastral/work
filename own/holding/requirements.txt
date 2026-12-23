@@ -1,0 +1,6 @@
+pandas
+pyarrow
+boto3
+matplotlib
+python-dotenv
+numpy

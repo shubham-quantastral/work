@@ -1,0 +1,31 @@
+# ── Production image: Django + gunicorn ────────────────────────────────
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+# Install Python deps first (better layer caching). requirements.lock is
+# the exact-pinned set, so prod builds are reproducible.
+COPY requirements.lock .
+RUN pip install --no-cache-dir -r requirements.lock
+
+# Copy source
+COPY . .
+
+# Pre-collect Django admin static files (served by WhiteNoise at /static/).
+# settings.py requires a secret key and a Mongo URI just to load — these
+# dummy values exist only for this build step (collectstatic never connects
+# to the database); the real ones come from the env file at runtime.
+RUN DJANGO_SECRET_KEY=build-only-not-secret MONGO_URI=mongodb://build-only \
+    python manage.py collectstatic --noinput
+
+# Run as a non-root user (all data is in MongoDB — nothing written locally).
+RUN useradd --system --uid 10001 app
+USER app
+
+EXPOSE 8000
+
+COPY --chmod=755 docker-entrypoint.sh /entrypoint.sh
+ENTRYPOINT ["/entrypoint.sh"]

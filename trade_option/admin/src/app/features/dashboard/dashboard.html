@@ -1,0 +1,51 @@
+<div class="dashboard">
+  @if (errorMessage()) {
+    <div class="error-banner">{{ errorMessage() }}</div>
+  }
+
+  <div class="export-bar">
+    <label>
+      <span>Trade log for</span>
+      <input type="date" [value]="exportDate()" (change)="onExportDateChange($event)" />
+    </label>
+    @if (statusMessage()) {
+      <span class="status-message">{{ statusMessage() }}</span>
+    }
+    <button type="button" class="export" [disabled]="exporting()" (click)="exportTradeLog()">
+      {{ exporting() ? 'Exporting…' : 'Export CSV' }}
+    </button>
+    <button type="button" class="delete" [disabled]="deleting()" (click)="deleteTradeLog()">
+      {{ deleting() ? 'Deleting…' : 'Delete Closed Trades' }}
+    </button>
+    <button
+      type="button"
+      class="float-toggle"
+      [disabled]="!pip.isSupported"
+      [title]="pip.isSupported ? '' : 'Requires Chrome or Edge 116+'"
+      (click)="toggleFloat()"
+    >
+      {{ pip.active() ? 'Dock Panel' : 'Float Panel ↗' }}
+    </button>
+  </div>
+
+  @if (pip.active()) {
+    <div class="panels-placeholder">Trade panel is floating in a separate window.</div>
+  }
+
+  <div class="panels" [class.floating]="pip.active()" #panelsContainer>
+    <app-new-order
+      [instrument]="instrument()"
+      [disabled]="!!currentTrade()"
+      [submitting]="submitting()"
+      [compact]="pip.active()"
+      (place)="placeOrder($event)"
+    />
+    <app-current-trade
+      [trade]="currentTrade()"
+      [exiting]="exiting()"
+      [compact]="pip.active()"
+      (exit)="exitTrade($event)"
+      (saveTargetSl)="saveTargetSl($event)"
+    />
+  </div>
+</div>

@@ -1,0 +1,50 @@
+<div class="modal-overlay" [class.hidden]="!open">
+  <div class="modal-content glass-panel" style="max-width: 520px;">
+    <div class="modal-header">
+      <h3>Configure Plot</h3>
+      <span class="close-modal" (click)="cancel()">✕</span>
+    </div>
+    <div class="modal-body">
+      <div class="filter-section">
+        <h4>X Axis (Category)</h4>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom: 10px;">Select the column to use as labels along the horizontal axis.</p>
+        <select class="form-select" style="width:100%;" [(ngModel)]="xAxis">
+          @for (h of headers; track h) { <option [value]="h">{{ h | humanize }}</option> }
+        </select>
+      </div>
+      <div class="filter-section">
+        <h4>Y Axis (Values)</h4>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom: 10px;">Select one or more numeric columns to plot.</p>
+        <div class="columns-grid" style="max-height: 220px; overflow-y: auto; padding: 12px; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 6px;">
+          @for (h of headers; track h) {
+            <label class="checkbox-label">
+              <input type="checkbox" [checked]="isYChecked(h)" (change)="toggleY(h, $any($event.target).checked)">
+              {{ h | humanize }}
+            </label>
+          }
+        </div>
+      </div>
+      <div class="filter-section" style="border-bottom: none; padding-bottom: 0;">
+        <h4>Chart Type</h4>
+        <div style="display:flex; gap: 10px; margin-top: 8px;">
+          <label class="plot-type-label" [class.active]="chartType === 'line'">
+            <input type="radio" name="plot-chart-type" value="line" [(ngModel)]="chartType"> Line
+          </label>
+          <label class="plot-type-label" [class.active]="chartType === 'bar'">
+            <input type="radio" name="plot-chart-type" value="bar" [(ngModel)]="chartType"> Bar
+          </label>
+          <label class="plot-type-label" [class.active]="chartType === 'scatter'">
+            <input type="radio" name="plot-chart-type" value="scatter" [(ngModel)]="chartType"> Scatter
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div></div>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn-logout" style="width: auto; padding: 8px 16px; border-color: var(--glass-border); color: var(--text-main);" (click)="cancel()">Cancel</button>
+        <button class="btn-primary btn-inline" style="padding: 8px 24px; background: transparent; border: 1px solid #a78bfa; color: #a78bfa;" (click)="submit()">Apply &amp; Plot</button>
+      </div>
+    </div>
+  </div>
+</div>

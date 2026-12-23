@@ -1,0 +1,236 @@
+@use 'variables' as v;
+
+.current-trade {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #dafbe1;
+  color: v.$call-green;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.empty {
+  color: v.$muted-text;
+  font-size: 14px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .label {
+    font-size: 12px;
+    color: v.$muted-text;
+  }
+
+  .value {
+    font-weight: 700;
+    font-size: 15px;
+    color: v.$text-primary;
+
+    &.call {
+      color: v.$call-green;
+    }
+    &.put {
+      color: v.$put-red;
+    }
+    &.positive {
+      color: v.$call-green;
+    }
+    &.negative {
+      color: v.$put-red;
+    }
+  }
+
+  .status-pill {
+    display: inline-flex;
+    width: fit-content;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #dafbe1;
+    color: v.$call-green;
+    font-weight: 700;
+    font-size: 12px;
+  }
+
+  .edit-input {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid v.$card-border;
+    border-radius: v.$border-radius-control;
+    font-size: 14px;
+    font-weight: 700;
+  }
+}
+
+hr {
+  border: none;
+  border-top: 1px solid v.$card-border;
+  margin: 0;
+}
+
+.edit-link {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  color: v.$muted-text;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:hover {
+    color: v.$text-primary;
+  }
+}
+
+.edit-actions {
+  display: flex;
+  gap: 12px;
+
+  button {
+    flex: 1;
+    padding: 10px;
+    border-radius: v.$border-radius-control;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .save-btn {
+    border: none;
+    background: v.$call-green;
+    color: #fff;
+
+    &:hover {
+      background: v.$call-green-dark;
+    }
+  }
+
+  .cancel-btn {
+    border: 1px solid v.$card-border;
+    background: #fff;
+    color: v.$muted-text;
+
+    &:hover {
+      background: v.$muted-bg;
+    }
+  }
+}
+
+.compact-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  width: 100%;
+  overflow-x: auto;
+}
+
+.compact-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 56px;
+
+  .label {
+    font-size: 10px;
+    color: v.$muted-text;
+    white-space: nowrap;
+  }
+
+  .value {
+    font-weight: 700;
+    font-size: 13px;
+    color: v.$text-primary;
+    white-space: nowrap;
+
+    &.call {
+      color: v.$call-green;
+    }
+    &.put {
+      color: v.$put-red;
+    }
+    &.positive {
+      color: v.$call-green;
+    }
+    &.negative {
+      color: v.$put-red;
+    }
+  }
+
+  .edit-input {
+    width: 56px;
+    padding: 3px 5px;
+    border: 1px solid v.$card-border;
+    border-radius: v.$border-radius-control;
+    font-size: 12px;
+    font-weight: 700;
+  }
+}
+
+.edit-link.compact {
+  align-self: center;
+  padding: 0;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.save-btn.compact,
+.cancel-btn.compact {
+  padding: 6px 10px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.exit-btn.compact {
+  padding: 8px 14px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.exit-btn {
+  padding: 14px;
+  border-radius: v.$border-radius-control;
+  border: 1px solid v.$put-red;
+  background: #fff;
+  color: v.$put-red;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: #fff5f5;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}

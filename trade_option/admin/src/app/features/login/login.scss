@@ -1,0 +1,74 @@
+@use 'variables' as v;
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: v.$muted-bg;
+}
+
+.login-card {
+  width: 320px;
+  background: #fff;
+  border: 1px solid v.$card-border;
+  border-radius: v.$border-radius-card;
+  box-shadow: v.$card-shadow;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  h1 {
+    font-size: 20px;
+    margin: 0 0 8px;
+    color: v.$text-primary;
+  }
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    color: v.$muted-text;
+  }
+
+  input {
+    padding: 10px 12px;
+    border: 1px solid v.$card-border;
+    border-radius: v.$border-radius-control;
+    font-size: 14px;
+    outline: none;
+
+    &:focus {
+      border-color: v.$call-green;
+    }
+  }
+
+  .error {
+    color: v.$put-red;
+    font-size: 13px;
+    margin: 0;
+  }
+
+  button {
+    margin-top: 8px;
+    padding: 12px;
+    border: none;
+    border-radius: v.$border-radius-control;
+    background: v.$call-green;
+    color: #fff;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: v.$call-green-dark;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+}

@@ -1,0 +1,8 @@
+boto3
+pandas
+numpy
+pyarrow
+s3fs
+python-dotenv
+websockets>=13    # order_router uses websockets.sync.client (added in 13.0)
+requests          # fill_check.py posts fill-check alerts to a Google Chat webhook

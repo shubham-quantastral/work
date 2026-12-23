@@ -1,0 +1,44 @@
+<app-trade-report-page
+  title="Period PnL"
+  featureKey="period_pnl"
+  [needs]="needs"
+  emptyMessage="No symbol data found for this account/logic/date range."
+  [rows]="rows"
+  [loading]="loading"
+  [error]="error"
+  [controlsMessage]="controlsMessage"
+  (paramsChange)="onParams($event)">
+
+  @if (!controlsMessage) {
+    <div summary class="stat-banner">
+      <div class="glass-panel stat-tile">
+        <div class="stat-label">Realized PnL</div>
+        <div class="stat-value" [class]="pnlClass(realizedPnl)">{{ fmtPnl(realizedPnl) }}</div>
+        <div class="stat-sub">booked this period</div>
+      </div>
+      <div class="glass-panel stat-tile">
+        <div class="stat-label">Unrealized PnL</div>
+        <div class="stat-value" [class]="pnlClass(unrealizedPnl)">{{ fmtPnl(unrealizedPnl) }}</div>
+        <div class="stat-sub">live open exposure as of To date</div>
+      </div>
+      <div class="glass-panel stat-tile">
+        <div class="stat-label">Total PnL</div>
+        <div class="stat-value" [class]="pnlClass(totalPnl)">{{ fmtPnl(totalPnl) }}</div>
+        <div class="stat-sub">realized + current unrealized</div>
+      </div>
+      <div class="glass-panel stat-tile">
+        <div class="stat-label">Allocation</div>
+        <div class="stat-value">{{ fmtAllocation(allocationAmount) }}</div>
+        <div class="stat-sub">current, for this logic</div>
+      </div>
+      <div class="glass-panel stat-tile">
+        <div class="stat-label">Symbols</div>
+        <div class="stat-value">{{ symbolCount }}</div>
+      </div>
+      <div class="glass-panel stat-tile">
+        <div class="stat-label">Squared Off</div>
+        <div class="stat-value">{{ squaredOffCount }}</div>
+      </div>
+    </div>
+  }
+</app-trade-report-page>

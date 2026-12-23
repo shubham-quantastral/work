@@ -1,0 +1,48 @@
+<div class="page-shell">
+  <div class="page-header">
+    <h1>Account Holders</h1>
+    <div class="header-actions">
+      <button class="btn-primary btn-inline" (click)="openAdd()">+ Add Account Holder</button>
+    </div>
+  </div>
+
+  <div class="page-body">
+    <div class="table-wrapper glass-panel">
+      <table>
+        <thead>
+          <tr>
+            <th>Account Holder Name</th>
+            <th>Account ID</th>
+            <th>Broker</th>
+            <th style="width:160px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading) {
+            <tr><td colspan="4" class="loading">Loading...</td></tr>
+          } @else if (loadError) {
+            <tr><td colspan="4" class="empty-state">Failed to load: {{ loadError }}</td></tr>
+          } @else if (holders.length === 0) {
+            <tr><td colspan="4" class="empty-state">No account holders yet. Click "+ Add Account Holder" to create one.</td></tr>
+          } @else {
+            @for (holder of holders; track holder.id) {
+              <tr>
+                <td>{{ holder.account_holder_name }}</td>
+                <td>{{ holder.account_id }}</td>
+                <td><span class="broker-badge" [class]="holder.broker">{{ holder.broker }}</span></td>
+                <td>
+                  <div class="row-actions">
+                    <button (click)="openEdit(holder)">Edit</button>
+                    <button class="delete" (click)="deleteHolder(holder)">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<app-holder-modal [open]="modalOpen" [holder]="editingHolder" (saved)="onSaved()" (closed)="modalOpen = false"></app-holder-modal>

@@ -1,0 +1,41 @@
+<app-trade-report-page
+  title="Avg Holding Period"
+  featureKey="holding_period"
+  [needs]="needs"
+  emptyMessage="No closed trades found for this account/logic/date range."
+  [rows]="rows"
+  [loading]="loading"
+  [error]="error"
+  [controlsMessage]="controlsMessage"
+  (paramsChange)="onParams($event)">
+
+  @if (!controlsMessage) {
+    <div summary class="stat-banner">
+      <div class="glass-panel stat-tile">
+        <div class="stat-label">Average</div>
+        <div class="stat-value">{{ summary.average_holding_days ?? '—' }}</div>
+        <div class="stat-sub">days</div>
+      </div>
+      <div class="glass-panel stat-tile">
+        <div class="stat-label">Median</div>
+        <div class="stat-value">{{ summary.median_holding_days ?? '—' }}</div>
+        <div class="stat-sub">days</div>
+      </div>
+      <div class="glass-panel stat-tile">
+        <div class="stat-label">Qty-Weighted Avg</div>
+        <div class="stat-value">{{ summary.quantity_weighted_avg_holding_days ?? '—' }}</div>
+        <div class="stat-sub">days</div>
+      </div>
+      <div class="glass-panel stat-tile">
+        <div class="stat-label">Min / Max</div>
+        <div class="stat-value">{{ summary.min_holding_days ?? '—' }} / {{ summary.max_holding_days ?? '—' }}</div>
+        <div class="stat-sub">days</div>
+      </div>
+      <div class="glass-panel stat-tile">
+        <div class="stat-label">Closed Trades</div>
+        <div class="stat-value">{{ summary.count ?? '—' }}</div>
+        <div class="stat-sub">count</div>
+      </div>
+    </div>
+  }
+</app-trade-report-page>

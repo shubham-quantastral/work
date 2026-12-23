@@ -1,0 +1,56 @@
+<div class="page-shell">
+  <div class="page-header">
+    <h1>Logics</h1>
+    <div class="header-actions">
+      <button class="btn-primary btn-inline" (click)="openAdd()">+ Add Logic</button>
+    </div>
+  </div>
+
+  <div class="page-body">
+    <div class="table-wrapper glass-panel">
+      <table>
+        <thead>
+          <tr>
+            <th>Logic ID</th>
+            <th>Logic Name</th>
+            <th>Description</th>
+            <th>Accounts</th>
+            <th style="width:160px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading) {
+            <tr><td colspan="5" class="loading">Loading...</td></tr>
+          } @else if (loadError) {
+            <tr><td colspan="5" class="empty-state">Failed to load: {{ loadError }}</td></tr>
+          } @else if (logics.length === 0) {
+            <tr><td colspan="5" class="empty-state">No logics yet. Click "+ Add Logic" to create one.</td></tr>
+          } @else {
+            @for (logic of logics; track logic.id) {
+              <tr>
+                <td>{{ logic.logic_id }}</td>
+                <td>{{ logic.logic_name }}</td>
+                <td>{{ logic.description || '' }}</td>
+                <td>
+                  @for (accId of logic.account_ids; track accId) {
+                    <span class="account-badge account-pill">{{ accId }}</span>
+                  } @empty {
+                    &mdash;
+                  }
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <button (click)="openEdit(logic)">Edit</button>
+                    <button class="delete" (click)="deleteLogic(logic)">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<app-logic-modal [open]="modalOpen" [logic]="editingLogic" (saved)="onSaved()" (closed)="modalOpen = false"></app-logic-modal>

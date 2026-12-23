@@ -1,0 +1,56 @@
+<div class="modal-overlay" [class.hidden]="!open">
+  <div class="modal-content glass-panel" style="max-width: 480px;" [formGroup]="form">
+    <div class="modal-header">
+      <h3>{{ isEdit ? 'Edit Logic' : 'Add Logic' }}</h3>
+      <span class="close-modal" (click)="cancel()">&#10005;</span>
+    </div>
+    <div class="modal-body">
+      <div class="field-group">
+        <label>Logic ID</label>
+        <input type="text" class="form-input" formControlName="logicId" placeholder="e.g. LG001">
+      </div>
+      <div class="field-group">
+        <label>Logic Name</label>
+        <input type="text" class="form-input" formControlName="logicName" placeholder="e.g. Momentum Rotation">
+      </div>
+      <div class="field-group">
+        <label>Description</label>
+        <textarea class="form-input" formControlName="description" placeholder="What does this logic do?"></textarea>
+      </div>
+      <div class="field-group">
+        <label>Accounts (this logic runs on)</label>
+        <div class="accounts-dropdown-wrapper logic-accounts-dropdown">
+          <div class="dropdown-header" (click)="toggleMenu()">
+            <span class="accounts-label">Select accounts</span>
+            <span class="badge-count">{{ selectedAccountIds.length }}</span>
+            <span class="chevron">&#9660;</span>
+          </div>
+          <div class="dropdown-menu" [class.show]="accountsMenuOpen()">
+            <div class="dropdown-actions">
+              <span class="action-btn" (click)="selectAllAccounts()">Select All</span>
+              <span class="action-btn" (click)="clearAllAccounts()">Clear</span>
+            </div>
+            <div class="account-list">
+              @if (accountHoldersLoading()) {
+                <span class="loading" style="padding:10px 14px;">Loading account holders...</span>
+              } @else if (accountHolders.length === 0) {
+                <span class="empty-state" style="padding:10px 14px;">No account holders found. Add one on the Account Holders page first.</span>
+              } @else {
+                @for (holder of accountHolders; track holder.account_id) {
+                  <div class="dropdown-item" (click)="toggleAccount(holder.account_id)">
+                    <input type="checkbox" [checked]="isAccountSelected(holder.account_id)" (click)="$event.stopPropagation()" (change)="toggleAccount(holder.account_id)">
+                    <span>{{ holder.account_holder_name }} ({{ holder.account_id }})</span>
+                  </div>
+                }
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-logout" style="width:auto; padding:8px 16px; border-color:var(--glass-border); color:var(--text-muted);" (click)="cancel()">Cancel</button>
+      <button class="btn-primary btn-inline" style="padding:8px 24px;" [disabled]="saving()" (click)="submit()">{{ saving() ? 'Saving...' : 'Save' }}</button>
+    </div>
+  </div>
+</div>

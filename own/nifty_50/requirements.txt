@@ -1,0 +1,10 @@
+smartapi-python
+pyotp
+python-dotenv
+pandas
+numpy
+logzero
+websocket-client
+boto3
+openpyxl
+pytz

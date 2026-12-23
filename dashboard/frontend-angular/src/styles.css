@@ -1,0 +1,649 @@
+/**
+ * Global design system — ported from the old frontend/css/index.css.
+ * Page/feature-specific rules (sidebar, topbar, chart overlay, etc.) live
+ * as component styles next to the component that uses them instead of
+ * here; this file only holds what's shared across many components:
+ * design tokens, buttons, form controls, the modal framework, dropdown
+ * mechanics, and the generic data-table look.
+ */
+
+:root {
+  --bg-color: #121212;
+  --panel-bg: #1c1c1c;
+  --glass-border: #333333;
+  --text-main: #f4f4f4;
+  --text-muted: #a8a8a8;
+  --accent-blue: #0ea5e9;
+  --accent-dark: #0284c7;
+  --danger: #da1e28;
+  --success: #24a148;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', -apple-system, system-ui, sans-serif;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  min-height: 100vh;
+}
+
+/* Scrollbars blend into the background instead of showing as a bright
+   default bar (Firefox via scrollbar-color, Chrome/Safari/Edge via the
+   ::-webkit-scrollbar-* pseudo-elements). */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--bg-color) var(--bg-color);
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--bg-color);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--bg-color);
+  border-radius: 8px;
+}
+
+.glass-panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.text-gradient {
+  color: var(--accent-blue);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ====== Forms ====== */
+.input-group {
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.input-group label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+input[type='text'],
+input[type='password'],
+input[type='date'] {
+  width: 100%;
+  padding: 12px 14px;
+  background: #161616;
+  border: 1px solid var(--glass-border);
+  border-radius: 4px;
+  color: var(--text-main);
+  font-size: 1rem;
+  transition: all 0.2s ease;
+  outline: none;
+}
+
+input[type='text']:focus,
+input[type='password']:focus,
+input[type='date']:focus {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 2px rgba(15, 98, 254, 0.25);
+}
+
+button {
+  font-family: inherit;
+}
+
+button.btn-primary {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 4px;
+  background: var(--accent-blue);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  margin-top: 10px;
+}
+
+button.btn-primary:hover {
+  background: var(--accent-dark);
+}
+
+button.btn-primary:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+button.btn-inline {
+  width: auto;
+  min-width: 100px;
+  flex-shrink: 0;
+  margin-top: 0;
+}
+
+.btn-logout {
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid var(--glass-border);
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s;
+  width: 100%;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.btn-logout:hover {
+  background: rgba(218, 30, 40, 0.1);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.btn-icon {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--glass-border);
+  color: var(--text-main);
+  border-radius: 4px;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-icon:hover {
+  background: var(--accent-blue);
+  color: #fff;
+}
+
+.btn-text {
+  background: transparent;
+  border: none;
+  color: var(--accent-blue);
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.btn-text:hover {
+  text-decoration: underline;
+}
+
+.btn-remove-rule {
+  color: var(--danger);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.error-message {
+  color: var(--danger);
+  font-size: 0.9rem;
+  margin-top: 15px;
+  min-height: 20px;
+}
+
+.date-picker,
+select.form-select,
+input.form-input {
+  background: #161616;
+  color: var(--text-main);
+  border: 1px solid var(--glass-border);
+  border-radius: 4px;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  outline: none;
+}
+
+select.form-select:focus,
+input.form-input:focus {
+  border-color: var(--accent-blue);
+}
+
+.date-picker::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  cursor: pointer;
+}
+
+select.date-picker option,
+select.form-select option {
+  background: #161616;
+  color: var(--text-main);
+}
+
+textarea.form-input {
+  resize: vertical;
+  min-height: 70px;
+  font-family: inherit;
+}
+
+/* ====== Dropdown menu mechanics (multi-select pickers, header context menu) ====== */
+.accounts-dropdown-wrapper {
+  position: relative;
+  user-select: none;
+}
+
+.dropdown-header {
+  display: flex;
+  align-items: center;
+  background: #161616;
+  border: 1px solid var(--glass-border);
+  border-radius: 4px;
+  padding: 6px 14px;
+  cursor: pointer;
+  min-width: 160px;
+  justify-content: space-between;
+  transition: border-color 0.2s;
+}
+
+.dropdown-header:hover {
+  border-color: #555;
+}
+
+.badge-count {
+  background: var(--accent-blue);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 12px;
+  margin-right: 8px;
+}
+
+.chevron {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 280px;
+  background: var(--panel-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  z-index: 100;
+  display: none;
+  flex-direction: column;
+}
+
+.dropdown-menu.show {
+  display: flex;
+}
+
+.dropdown-actions {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--glass-border);
+  background: #111;
+  border-radius: 6px 6px 0 0;
+}
+
+.action-btn {
+  font-size: 0.8rem;
+  color: var(--accent-blue);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.action-btn:hover {
+  text-decoration: underline;
+}
+
+.account-list {
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 6px 0;
+}
+
+.dropdown-item {
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  color: var(--text-main);
+}
+
+.dropdown-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.dropdown-item input[type='checkbox'] {
+  accent-color: var(--accent-blue);
+  cursor: pointer;
+  width: 14px;
+  height: 14px;
+}
+
+/* ====== Badges / status colors ====== */
+.account-badge {
+  background: #dc2626;
+  color: #ffffff;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: inline-block;
+}
+
+.color-positive {
+  color: var(--success);
+  font-weight: 500;
+}
+
+.color-negative {
+  color: var(--danger);
+  font-weight: 500;
+}
+
+.broker-badge {
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.broker-badge.zerodha {
+  background: rgba(14, 165, 233, 0.15);
+  color: var(--accent-blue);
+}
+
+.broker-badge.dhan {
+  background: rgba(36, 161, 72, 0.15);
+  color: var(--success);
+}
+
+.broker-badge.ac_aggarwal {
+  background: rgba(249, 115, 22, 0.15);
+  color: #f97316;
+}
+
+.broker-badge.motilal {
+  background: rgba(147, 51, 234, 0.15);
+  color: #9333ea;
+}
+
+/* ====== Generic states ====== */
+.loading {
+  padding: 40px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  animation: pulse 1.5s infinite;
+}
+
+.empty-state {
+  padding: 60px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+@keyframes pulse {
+  0% { opacity: 0.6; }
+  50% { opacity: 1; }
+  100% { opacity: 0.6; }
+}
+
+/* ====== Modal framework (used by filters/plot/settings/CRUD modals) ====== */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity 0.2s;
+}
+
+.modal-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.modal-content {
+  background: #161616;
+  width: 600px;
+  max-width: 90vw;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8);
+  border-radius: 8px;
+}
+
+.modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--glass-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-header h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.close-modal {
+  cursor: pointer;
+  font-size: 1.2rem;
+  color: var(--text-muted);
+}
+
+.close-modal:hover {
+  color: #fff;
+}
+
+.modal-body {
+  padding: 24px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--glass-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #111;
+  border-radius: 0 0 8px 8px;
+}
+
+.filter-section h4 {
+  font-size: 0.85rem;
+  color: var(--accent-blue);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.columns-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.checkbox-label input {
+  accent-color: var(--accent-blue);
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}
+
+.filters-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filter-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-group label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.field-group .form-input,
+.field-group .form-select {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 0.9rem;
+}
+
+/* ====== Generic data table look (data-grid + admin CRUD tables) ====== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+thead {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+th {
+  padding: 14px 16px;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+td {
+  padding: 12px 16px;
+  font-size: 0.9rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  color: var(--text-main);
+}
+
+tr:hover td {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+.row-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.row-actions button {
+  background: transparent;
+  border: 1px solid var(--glass-border);
+  color: var(--text-main);
+  padding: 5px 12px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.row-actions button:hover {
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+}
+
+.row-actions button.delete:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* ====== Trade report stat banners (holding-period / period-pnl / allocation) ====== */
+.stat-banner {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.stat-tile {
+  flex: 1;
+  min-width: 140px;
+  padding: 14px 16px;
+}
+
+.stat-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stat-value {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.stat-sub {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}

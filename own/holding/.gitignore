@@ -1,0 +1,11 @@
+cache/
+output/
+.env
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+.DS_Store
+.ipynb_checkpoints/

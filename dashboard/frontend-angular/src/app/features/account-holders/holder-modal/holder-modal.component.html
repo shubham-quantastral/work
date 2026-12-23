@@ -1,0 +1,31 @@
+<div class="modal-overlay" [class.hidden]="!open">
+  <div class="modal-content glass-panel" style="max-width: 440px;" [formGroup]="form">
+    <div class="modal-header">
+      <h3>{{ isEdit ? 'Edit Account Holder' : 'Add Account Holder' }}</h3>
+      <span class="close-modal" (click)="cancel()">&#10005;</span>
+    </div>
+    <div class="modal-body">
+      <div class="field-group">
+        <label>Account Holder Name</label>
+        <input type="text" class="form-input" formControlName="name" placeholder="e.g. Shubham Sharma">
+      </div>
+      <div class="field-group">
+        <label>Account ID</label>
+        <input type="text" class="form-input" formControlName="accountId" placeholder="e.g. LI7971 or 1100012345">
+      </div>
+      <div class="field-group">
+        <label>Broker</label>
+        <select class="form-select" formControlName="broker">
+          <option value="zerodha">Zerodha</option>
+          <option value="dhan">Dhan</option>
+          <option value="ac_aggarwal">AC Aggarwal</option>
+          <option value="motilal">Motilal</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-logout" style="width:auto; padding:8px 16px; border-color:var(--glass-border); color:var(--text-muted);" (click)="cancel()">Cancel</button>
+      <button class="btn-primary btn-inline" style="padding:8px 24px;" [disabled]="saving()" (click)="submit()">{{ saving() ? 'Saving...' : 'Save' }}</button>
+    </div>
+  </div>
+</div>

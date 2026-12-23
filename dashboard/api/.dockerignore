@@ -1,0 +1,36 @@
+# Python
+venv/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+
+# Django
+**/db.sqlite3
+staticfiles/
+*.log
+
+# Environment — NEVER bake secrets into the image
+.env
+*.env
+
+# Development / OS
+.DS_Store
+.git/
+.gitignore
+*.md
+node_modules/
+
+# Test artefacts
+.coverage
+htmlcov/
+.pytest_cache/
+
+# CI / deploy files not needed inside the image
+Jenkinsfile.*
+docker-stack.yml
+docker-compose.yml
+deploy/
+.github/

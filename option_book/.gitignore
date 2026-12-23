@@ -1,0 +1,15 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Data / derived (re-buildable)
+backtest_data/
+cache/
+
+# Outputs
+results/
+*.log

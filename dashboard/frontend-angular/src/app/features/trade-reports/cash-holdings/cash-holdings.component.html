@@ -1,0 +1,36 @@
+<app-trade-report-page
+  title="Cash & Holdings"
+  featureKey="cash_holdings"
+  [needs]="needs"
+  emptyMessage="No Zerodha account holders configured."
+  [rows]="rows"
+  [loading]="loading"
+  [error]="error"
+  [controlsMessage]="controlsMessage"
+  (paramsChange)="onParams($event)">
+
+  @if (!controlsMessage) {
+    <div summary class="stat-banner">
+      <div class="glass-panel stat-tile">
+        <div class="stat-label">Total Cash</div>
+        <div class="stat-value">{{ fmtAmount(totalCash) }}</div>
+        <div class="stat-sub">opening balance, available</div>
+      </div>
+      <div class="glass-panel stat-tile">
+        <div class="stat-label">Total Holdings</div>
+        <div class="stat-value">{{ fmtAmount(totalHolding) }}</div>
+        <div class="stat-sub">opening qty × close price</div>
+      </div>
+      <div class="glass-panel stat-tile">
+        <div class="stat-label">Clients</div>
+        <div class="stat-value">{{ clientCount }}</div>
+        <div class="stat-sub">Zerodha</div>
+      </div>
+      <div class="glass-panel stat-tile">
+        <div class="stat-label">Files Missing</div>
+        <div class="stat-value">{{ missingBalance + missingHolding }}</div>
+        <div class="stat-sub">{{ missingBalance }} balance · {{ missingHolding }} holding</div>
+      </div>
+    </div>
+  }
+</app-trade-report-page>

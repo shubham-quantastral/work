@@ -1,0 +1,48 @@
+<div class="controls-row">
+  @if (loading) {
+    <span class="loading" style="padding: 6px 0; font-size: 0.85rem;">Loading accounts &amp; logics...</span>
+  } @else if (loadError) {
+    <span style="color: var(--danger); font-size: 0.85rem;">{{ loadError }}</span>
+  } @else {
+    @if (needsAccount) {
+      <span class="ctl-group">
+        <label>Account</label>
+        <select class="date-picker" [(ngModel)]="accountId" (change)="onAccountChange()">
+          @for (acc of accounts; track acc.account_id) {
+            <option [value]="acc.account_id">{{ acc.account_holder_name ? acc.account_holder_name + ' (' + acc.account_id + ')' : acc.account_id }}</option>
+          }
+        </select>
+      </span>
+    }
+    @if (needsLogic) {
+      <span class="ctl-group">
+        <label>Logic</label>
+        <select class="date-picker" [(ngModel)]="logicId" (change)="onControlsChange()" [disabled]="logicsForAccount.length === 0">
+          @if (logicsForAccount.length === 0) {
+            <option value="">No logics mapped</option>
+          }
+          @for (l of logicsForAccount; track l.logic_id) {
+            <option [value]="l.logic_id">{{ l.logic_name || l.logic_id }}</option>
+          }
+        </select>
+      </span>
+    }
+    @if (needsDates) {
+      <span class="ctl-group">
+        <label>From</label>
+        <input type="date" class="date-picker" [(ngModel)]="fromDate" (change)="onControlsChange()">
+      </span>
+      <span class="ctl-group">
+        <label>To</label>
+        <input type="date" class="date-picker" [(ngModel)]="toDate" (change)="onControlsChange()">
+      </span>
+    }
+    @if (needsDate) {
+      <span class="ctl-group">
+        <label>Date</label>
+        <input type="date" class="date-picker" [(ngModel)]="date" (change)="onControlsChange()">
+      </span>
+    }
+    <button class="btn-primary btn-inline" style="padding: 8px 16px;" (click)="refresh()">Refresh</button>
+  }
+</div>

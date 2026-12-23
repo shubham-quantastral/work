@@ -1,0 +1,30 @@
+<app-trade-report-page
+  title="Allocation by Account"
+  featureKey="allocation_by_account"
+  [needs]="needs"
+  emptyMessage="No allocation found for this account across any mapped logic."
+  [rows]="rows"
+  [loading]="loading"
+  [error]="error"
+  [controlsMessage]="controlsMessage"
+  (paramsChange)="onParams($event)">
+
+  @if (!controlsMessage) {
+    <div summary class="stat-banner">
+      <div class="glass-panel stat-tile">
+        <div class="stat-label">Total Allocation</div>
+        <div class="stat-value">{{ totalAllocation | number }}</div>
+        <div class="stat-sub">current, sum of rows</div>
+      </div>
+      <div class="glass-panel stat-tile">
+        <div class="stat-label">Logics</div>
+        <div class="stat-value">{{ rowCount }}</div>
+      </div>
+      <div class="glass-panel stat-tile">
+        <div class="stat-label">As Of</div>
+        <div class="stat-value">{{ asOfDate }}</div>
+        <div class="stat-sub">latest allocation date</div>
+      </div>
+    </div>
+  }
+</app-trade-report-page>

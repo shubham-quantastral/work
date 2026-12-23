@@ -1,0 +1,34 @@
+<div class="settings-modal-overlay" [class.visible]="open" (click)="$event.target === $event.currentTarget && close()">
+  <div class="settings-modal" role="dialog" aria-modal="true" [formGroup]="form">
+    <div class="settings-modal-header">
+      <h3>⚙ Account Settings</h3>
+      <button class="settings-close-btn" (click)="close()" aria-label="Close">✕</button>
+    </div>
+
+    <div class="settings-field">
+      <label for="settings-old-password">Current Password</label>
+      <input type="password" id="settings-old-password" formControlName="oldPassword" placeholder="Enter current password" autocomplete="current-password"
+        [class.error-input]="oldPasswordError()">
+      <div class="settings-hint" [class.error]="oldPasswordError()">{{ oldPasswordError() }}</div>
+    </div>
+
+    <div class="settings-field">
+      <label for="settings-new-password">New Password</label>
+      <input type="password" id="settings-new-password" formControlName="newPassword" placeholder="Min. 8 characters" autocomplete="new-password"
+        [class.error-input]="newHint && !newHint.ok" [class.success-input]="newHint && newHint.ok">
+      <div class="settings-hint" [class.error]="newHint && !newHint.ok" [class.match]="newHint && newHint.ok">{{ newHint?.text }}</div>
+    </div>
+
+    <div class="settings-field">
+      <label for="settings-confirm-password">Confirm New Password</label>
+      <input type="password" id="settings-confirm-password" formControlName="confirmPassword" placeholder="Repeat new password" autocomplete="new-password"
+        [class.error-input]="confirmHint && !confirmHint.ok" [class.success-input]="confirmHint && confirmHint.ok">
+      <div class="settings-hint" [class.error]="confirmHint && !confirmHint.ok" [class.match]="confirmHint && confirmHint.ok">{{ confirmHint?.text }}</div>
+    </div>
+
+    <div class="settings-modal-footer">
+      <button class="btn-settings-cancel" (click)="close()">Cancel</button>
+      <button class="btn-settings-save" [disabled]="saving()" (click)="submit()">{{ saving() ? 'Saving…' : 'Change Password' }}</button>
+    </div>
+  </div>
+</div>

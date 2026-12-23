@@ -1,0 +1,19 @@
+# Secrets / live account ids
+.env
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Runtime state and outputs (mirrored to S3)
+state/
+trades/
+paper_trades/
+*.log
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store

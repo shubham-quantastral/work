@@ -1,0 +1,150 @@
+<div class="card current-trade" [class.compact]="compact">
+  @if (compact) {
+    @if (!trade) {
+      <span class="empty">No open trade</span>
+    } @else {
+      <div class="compact-row">
+        <div class="compact-field">
+          <span class="label">{{ trade.option_type }}</span>
+          <span class="value" [class.call]="trade.option_type === 'CE'" [class.put]="trade.option_type === 'PE'">
+            {{ trade.strike_price }}
+          </span>
+        </div>
+        <div class="compact-field">
+          <span class="label">LTP</span>
+          <span class="value">{{ (trade.ltp ?? trade.entry_price) | number: '1.2-2' }}</span>
+        </div>
+        <div class="compact-field">
+          <span class="label">P&amp;L</span>
+          <span class="value" [class.positive]="(trade.pnl ?? 0) >= 0" [class.negative]="(trade.pnl ?? 0) < 0">
+            {{ (trade.pnl ?? 0) >= 0 ? '+' : '' }}{{ trade.pnl ?? 0 | number: '1.2-2' }}
+          </span>
+        </div>
+        <div class="compact-field">
+          <span class="label">Target</span>
+          @if (editing()) {
+            <input type="number" min="0" class="edit-input" [value]="targetPointsInput()" (input)="onTargetInput($event)" />
+          } @else {
+            <span class="value positive">+{{ trade.target_points }}</span>
+          }
+        </div>
+        <div class="compact-field">
+          <span class="label">SL</span>
+          @if (editing()) {
+            <input type="number" min="0" class="edit-input" [value]="stopLossPointsInput()" (input)="onStopLossInput($event)" />
+          } @else {
+            <span class="value negative">-{{ trade.stop_loss_points }}</span>
+          }
+        </div>
+
+        @if (editing()) {
+          <button type="button" class="save-btn compact" (click)="onSaveTargetSl()">Save</button>
+          <button type="button" class="cancel-btn compact" (click)="cancelEdit()">✕</button>
+        } @else {
+          <button type="button" class="edit-link compact" (click)="startEdit()">Edit</button>
+        }
+
+        <button type="button" class="exit-btn compact" [disabled]="exiting" (click)="onExit()">
+          {{ exiting ? '…' : 'EXIT' }}
+        </button>
+      </div>
+    }
+  } @else {
+  <div class="header">
+    <h2>Current Trade</h2>
+    @if (trade) {
+      <span class="live-badge">LIVE</span>
+    }
+  </div>
+
+  @if (!trade) {
+    <p class="empty">No open trade. Place an order to get started.</p>
+  } @else {
+    <div class="row">
+      <div>
+        <span class="label">Instrument</span>
+        <span class="value">{{ trade.instrument }}</span>
+      </div>
+      <div>
+        <span class="label">Type</span>
+        <span class="value" [class.call]="trade.option_type === 'CE'" [class.put]="trade.option_type === 'PE'">
+          BUY {{ trade.option_type === 'CE' ? 'CALL' : 'PUT' }}
+        </span>
+      </div>
+      <div>
+        <span class="label">Strike Price</span>
+        <span class="value">{{ trade.strike_price }} {{ trade.option_type }}</span>
+      </div>
+      <div>
+        <span class="label">Qty (Lots)</span>
+        <span class="value">{{ trade.lots }}</span>
+      </div>
+      <div>
+        <span class="label">Status</span>
+        <span class="status-pill">{{ trade.status }}</span>
+      </div>
+    </div>
+
+    <hr />
+
+    <div class="row">
+      <div>
+        <span class="label">Entry Price</span>
+        <span class="value">{{ trade.entry_price | number: '1.2-2' }}</span>
+      </div>
+      <div>
+        <span class="label">LTP</span>
+        <span class="value">{{ (trade.ltp ?? trade.entry_price) | number: '1.2-2' }}</span>
+      </div>
+      <div>
+        <span class="label">Target</span>
+        @if (editing()) {
+          <input
+            type="number"
+            min="0"
+            class="edit-input"
+            [value]="targetPointsInput()"
+            (input)="onTargetInput($event)"
+          />
+        } @else {
+          <span class="value positive">+{{ trade.target_points }} Points</span>
+        }
+      </div>
+      <div>
+        <span class="label">Stop Loss</span>
+        @if (editing()) {
+          <input
+            type="number"
+            min="0"
+            class="edit-input"
+            [value]="stopLossPointsInput()"
+            (input)="onStopLossInput($event)"
+          />
+        } @else {
+          <span class="value negative">-{{ trade.stop_loss_points }} Points</span>
+        }
+      </div>
+      <div>
+        <span class="label">P&amp;L</span>
+        <span class="value" [class.positive]="(trade.pnl ?? 0) >= 0" [class.negative]="(trade.pnl ?? 0) < 0">
+          {{ (trade.pnl ?? 0) >= 0 ? '+' : '' }}{{ trade.pnl ?? 0 | number: '1.2-2' }}
+          ({{ (trade.pnl_percent ?? 0) >= 0 ? '+' : '' }}{{ trade.pnl_percent ?? 0 | number: '1.2-2' }}%)
+        </span>
+      </div>
+    </div>
+
+    @if (editing()) {
+      <div class="edit-actions">
+        <button type="button" class="save-btn" (click)="onSaveTargetSl()">Save Target / SL</button>
+        <button type="button" class="cancel-btn" (click)="cancelEdit()">Cancel</button>
+      </div>
+    } @else {
+      <button type="button" class="edit-link" (click)="startEdit()">Edit Target / Stop Loss</button>
+    }
+
+    <button type="button" class="exit-btn" [disabled]="exiting" (click)="onExit()">
+      {{ exiting ? 'EXITING…' : 'EXIT TRADE' }}
+    </button>
+  }
+  }
+</div>

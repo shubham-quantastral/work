@@ -1,0 +1,177 @@
+@use 'variables' as v;
+
+.new-order {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  &.disabled {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+}
+
+.toggle-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+
+  .toggle {
+    padding: 14px;
+    border-radius: v.$border-radius-control;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    background: #fff;
+    border: 1px solid v.$card-border;
+    color: v.$text-primary;
+
+    &.call.active {
+      background: v.$call-green;
+      border-color: v.$call-green;
+      color: #fff;
+    }
+
+    &.put {
+      color: v.$put-red;
+      border-color: v.$put-red;
+
+      &.active {
+        background: v.$put-red;
+        color: #fff;
+      }
+    }
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: v.$muted-text;
+
+  input[type='number'] {
+    padding: 10px 12px;
+    border: 1px solid v.$card-border;
+    border-radius: v.$border-radius-control;
+    font-size: 15px;
+    color: v.$text-primary;
+    outline: none;
+
+    &:focus {
+      border-color: v.$call-green;
+    }
+  }
+}
+
+.static-input {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: v.$border-radius-control;
+  background: v.$muted-bg;
+  color: v.$text-primary;
+  font-size: 15px;
+
+  .unit {
+    color: v.$muted-text;
+    font-size: 13px;
+  }
+}
+
+.info-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  background: v.$muted-bg;
+  border-radius: v.$border-radius-control;
+  padding: 14px;
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .label {
+    font-size: 12px;
+    color: v.$muted-text;
+  }
+
+  .value {
+    font-weight: 700;
+    font-size: 14px;
+    color: v.$text-primary;
+  }
+}
+
+.compact-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  width: 100%;
+  overflow-x: auto;
+}
+
+.toggle-row.compact {
+  display: flex;
+  gap: 4px;
+
+  .toggle {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+}
+
+.field.compact {
+  gap: 2px;
+  min-width: 64px;
+
+  span {
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  input[type='number'] {
+    padding: 4px 6px;
+    font-size: 13px;
+  }
+}
+
+.submit.compact {
+  padding: 8px 14px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.submit {
+  padding: 16px;
+  border: none;
+  border-radius: v.$border-radius-control;
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+
+  &.call {
+    background: v.$call-green;
+    &:hover:not(:disabled) {
+      background: v.$call-green-dark;
+    }
+  }
+
+  &.put {
+    background: v.$put-red;
+    &:hover:not(:disabled) {
+      background: v.$put-red-dark;
+    }
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}

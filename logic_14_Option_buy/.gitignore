@@ -1,0 +1,20 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Data (9 GB, re-downloadable from S3 via `python backtest.py --sync`)
+backtest_data/
+
+# Outputs
+results/
+*.log
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,376 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}Manage Permissions — {{ target_user.username }}{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+  .perms-page { max-width: 1100px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .perms-page h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 4px; color: #1e293b; }
+  .perms-page .subtitle { color: #64748b; margin-bottom: 28px; font-size: 0.9rem; }
+
+  .perms-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .perms-card h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 16px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .perms-card h2 .badge {
+    font-size: 0.7rem;
+    background: #eff6ff;
+    color: #2563eb;
+    border: 1px solid #bfdbfe;
+    border-radius: 99px;
+    padding: 2px 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  /* Bulk action buttons */
+  .bulk-actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    align-items: center;
+  }
+  .btn-bulk {
+    font-size: 0.78rem;
+    padding: 5px 14px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #374151;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .btn-bulk:hover { background: #e2e8f0; border-color: #94a3b8; }
+  .btn-bulk.danger { border-color: #fca5a5; color: #dc2626; background: #fff5f5; }
+  .btn-bulk.danger:hover { background: #fee2e2; }
+  .bulk-sep { color: #cbd5e1; font-size: 1rem; }
+
+  /* Checkbox grid */
+  .checkbox-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+  }
+  .checkbox-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: #f8fafc;
+  }
+  .checkbox-item:hover { border-color: #93c5fd; background: #eff6ff; }
+  .checkbox-item input[type="checkbox"] {
+    margin-top: 2px;
+    accent-color: #2563eb;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+  .checkbox-item label {
+    cursor: pointer;
+    font-size: 0.88rem;
+    color: #1e293b;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .checkbox-item label .key-tag {
+    display: block;
+    font-size: 0.72rem;
+    color: #94a3b8;
+    font-family: monospace;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .checkbox-item.checked {
+    border-color: #93c5fd;
+    background: #eff6ff;
+  }
+
+  /* Policy / Migrate toolbars */
+  .action-toolbar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .action-toolbar select {
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    color: #1e293b;
+    background: #f8fafc;
+    min-width: 220px;
+    cursor: pointer;
+  }
+  .btn-apply {
+    padding: 8px 20px;
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-apply:hover { background: #1d4ed8; }
+  .btn-apply.migrate { background: #7c3aed; }
+  .btn-apply.migrate:hover { background: #6d28d9; }
+  .btn-apply.save { background: #16a34a; font-size: 1rem; padding: 10px 32px; }
+  .btn-apply.save:hover { background: #15803d; }
+
+  /* Divider */
+  .perms-divider { border: none; border-top: 1px solid #e2e8f0; margin: 8px 0 20px; }
+
+  /* Messages */
+  .perms-msg {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+  .perms-msg.success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+  .perms-msg.error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+  .save-row { display: flex; justify-content: flex-end; margin-top: 8px; }
+
+  /* Breadcrumb */
+  .perms-breadcrumb { font-size: 0.82rem; color: #94a3b8; margin-bottom: 20px; }
+  .perms-breadcrumb a { color: #2563eb; text-decoration: none; }
+  .perms-breadcrumb a:hover { text-decoration: underline; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="perms-page">
+
+  <div class="perms-breadcrumb">
+    <a href="{% url 'admin:index' %}">Home</a> ›
+    <a href="{% url 'admin:auth_user_changelist' %}">Users</a> ›
+    <a href="{% url 'admin:auth_user_change' target_user.pk %}">{{ target_user.username }}</a> ›
+    Manage Permissions
+  </div>
+
+  <h1>⚡ User Permissions</h1>
+  <div class="subtitle">{{ target_user.username }} &mdash; {{ target_user.email|default:"no email" }}</div>
+
+  {% if messages %}
+    {% for msg in messages %}
+      <div class="perms-msg {% if msg.tags == 'error' %}error{% else %}success{% endif %}">
+        {{ msg }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- ══════════════════ APPLY POLICY ══════════════════ -->
+  <div class="perms-card">
+    <h2>🏛️ Apply Permission Policy <span class="badge">AWS-STYLE</span></h2>
+    <p style="margin:0 0 16px;color:#64748b;font-size:0.88rem;">
+      Select a saved policy to bulk-grant its features and accounts to this user. This is <strong>additive</strong> — existing permissions are kept.
+    </p>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="apply_policy">
+      <div class="action-toolbar">
+        <select name="policy_id" required>
+          <option value="">— Select a policy —</option>
+          {% for policy in all_policies %}
+            <option value="{{ policy.pk }}">{{ policy.name }} ({{ policy.feature_keys|length }} features)</option>
+          {% empty %}
+            <option disabled>No policies created yet</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn-apply">Apply Policy →</button>
+        <a href="{% url 'admin:accounts_permissionpolicy_add' %}" class="btn-apply" style="text-decoration:none;">+ Create New Policy</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- ══════════════════ MIGRATE FROM USER ══════════════════ -->
+  <div class="perms-card">
+    <h2>🔄 Migrate Settings From Another User</h2>
+    <p style="margin:0 0 16px;color:#64748b;font-size:0.88rem;">
+      Copy all feature permissions and account access from another user. This is <strong>additive</strong> — existing permissions are kept.
+    </p>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="migrate_from_user">
+      <div class="action-toolbar">
+        <select name="source_user_id" required>
+          <option value="">— Select source user —</option>
+          {% for u in all_users %}
+            <option value="{{ u.pk }}">{{ u.username }}{% if u.email %} ({{ u.email }}){% endif %}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn-apply migrate">Migrate Settings →</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ══════════════════ MAIN PERMISSIONS FORM ══════════════════ -->
+  <form method="post" id="main-perms-form">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="save">
+
+    <!-- Feature Permissions -->
+    <div class="perms-card">
+      <h2>
+        📊 Feature Permissions
+        <span class="badge" id="feature-count-badge">{{ current_features|length }} / {{ all_features|length }}</span>
+      </h2>
+      <hr class="perms-divider">
+      <div class="bulk-actions">
+        <button type="button" class="btn-bulk" onclick="selectAll('features')">✓ Select All</button>
+        <span class="bulk-sep">|</span>
+        <button type="button" class="btn-bulk danger" onclick="removeAll('features')">✕ Remove All</button>
+      </div>
+      <div class="checkbox-grid" id="features-grid">
+        {% for key, conf in all_features %}
+        <div class="checkbox-item {% if key in current_features %}checked{% endif %}" id="feature-item-{{ key }}" onclick="toggleCheckbox('feature-cb-{{ key }}')">
+          <input
+            type="checkbox"
+            name="features"
+            value="{{ key }}"
+            id="feature-cb-{{ key }}"
+            {% if key in current_features %}checked{% endif %}
+            onclick="event.stopPropagation(); syncItemStyle(this)"
+          >
+          <label for="feature-cb-{{ key }}" onclick="event.preventDefault()">
+            {{ conf.label }}
+            <span class="key-tag">{{ key }}</span>
+          </label>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Account Access -->
+    <div class="perms-card">
+      <h2>
+        🏦 Account Access
+        <span class="badge" id="account-count-badge">{{ current_account_ids|length }} / {{ all_accounts|length }}</span>
+      </h2>
+      <hr class="perms-divider">
+      <div class="bulk-actions">
+        <button type="button" class="btn-bulk" onclick="selectAll('accounts')">✓ Select All</button>
+        <span class="bulk-sep">|</span>
+        <button type="button" class="btn-bulk danger" onclick="removeAll('accounts')">✕ Remove All</button>
+      </div>
+      <div class="checkbox-grid" id="accounts-grid">
+        {% for account in all_accounts %}
+        <div class="checkbox-item {% if account.account_id in current_account_ids %}checked{% endif %}" id="account-item-{{ account.account_id }}" onclick="toggleCheckbox('account-cb-{{ account.account_id }}')">
+          <input
+            type="checkbox"
+            name="accounts"
+            value="{{ account.account_id }}"
+            id="account-cb-{{ account.account_id }}"
+            {% if account.account_id in current_account_ids %}checked{% endif %}
+            onclick="event.stopPropagation(); syncItemStyle(this)"
+          >
+          <label for="account-cb-{{ account.account_id }}" onclick="event.preventDefault()">
+            {{ account.account_id }}
+            <span class="key-tag">{{ account.label|default:account.broker }}</span>
+          </label>
+        </div>
+        {% endfor %}
+        {% if not all_accounts %}
+          <p style="color:#94a3b8;font-style:italic;">No active trading accounts found. Add some in Trading Accounts.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="save-row">
+      <button type="submit" class="btn-apply save">💾 Save All Permissions</button>
+    </div>
+  </form>
+
+</div>
+
+<script>
+  function toggleCheckbox(cbId) {
+    const cb = document.getElementById(cbId);
+    if (cb) {
+      cb.checked = !cb.checked;
+      syncItemStyle(cb);
+    }
+  }
+
+  function syncItemStyle(cb) {
+    const item = cb.closest('.checkbox-item');
+    if (item) {
+      item.classList.toggle('checked', cb.checked);
+    }
+    updateBadges();
+  }
+
+  function selectAll(group) {
+    const gridId = group === 'features' ? 'features-grid' : 'accounts-grid';
+    const grid = document.getElementById(gridId);
+    grid.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.checked = true;
+      const item = cb.closest('.checkbox-item');
+      if (item) item.classList.add('checked');
+    });
+    updateBadges();
+  }
+
+  function removeAll(group) {
+    const gridId = group === 'features' ? 'features-grid' : 'accounts-grid';
+    const grid = document.getElementById(gridId);
+    grid.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.checked = false;
+      const item = cb.closest('.checkbox-item');
+      if (item) item.classList.remove('checked');
+    });
+    updateBadges();
+  }
+
+  function updateBadges() {
+    const fChecked = document.querySelectorAll('#features-grid input[type="checkbox"]:checked').length;
+    const fTotal = document.querySelectorAll('#features-grid input[type="checkbox"]').length;
+    const fBadge = document.getElementById('feature-count-badge');
+    if (fBadge) fBadge.textContent = `${fChecked} / ${fTotal}`;
+
+    const aChecked = document.querySelectorAll('#accounts-grid input[type="checkbox"]:checked').length;
+    const aTotal = document.querySelectorAll('#accounts-grid input[type="checkbox"]').length;
+    const aBadge = document.getElementById('account-count-badge');
+    if (aBadge) aBadge.textContent = `${aChecked} / ${aTotal}`;
+  }
+
+  // Confirm before migrate/apply via policy to avoid accidents
+  document.querySelectorAll('form').forEach(form => {
+    if (form.id === 'main-perms-form') return;
+    form.addEventListener('submit', (e) => {
+      const action = form.querySelector('[name="action"]').value;
+      const label = action === 'apply_policy' ? 'apply this policy' : 'migrate settings';
+      if (!confirm(`Are you sure you want to ${label}? Existing permissions will be kept (additive).`)) {
+        e.preventDefault();
+      }
+    });
+  });
+
+  updateBadges();
+</script>
+{% endblock %}

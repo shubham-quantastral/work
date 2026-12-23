@@ -1,0 +1,26 @@
+# ── Build stage (development: unminified, environment.ts) ──────────────
+FROM node:18.19.1-alpine AS build
+WORKDIR /app
+
+COPY package.json package-lock.json* ./
+RUN npm ci
+
+COPY . .
+# --output-hashing=all: the development configuration doesn't hash file
+# names, but nginx.conf caches *.js/*.css as immutable — without hashes,
+# browsers would keep serving the previous deploy's bundle.
+RUN npm run build -- --configuration development --output-hashing=all
+
+# ── Serve stage (static files only — no reverse proxy to an API) ───────
+FROM nginx:1.27-alpine
+
+COPY --from=build /app/dist/frontend-angular/browser /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+# Entrypoint regenerates /usr/share/nginx/html/app-config.json from env
+# vars at container start (see nginx-entrypoint.sh).
+COPY nginx-entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+ENTRYPOINT ["/entrypoint.sh"]
+CMD ["nginx", "-g", "daemon off;"]

@@ -1,0 +1,29 @@
+.controls-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.ctl-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ctl-group label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.ctl-group select.date-picker {
+  min-width: 140px;
+  cursor: pointer;
+}

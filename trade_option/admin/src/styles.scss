@@ -1,0 +1,35 @@
+@use 'variables' as v;
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: v.$text-primary;
+  background: v.$muted-bg;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid v.$card-border;
+  border-radius: v.$border-radius-card;
+  box-shadow: v.$card-shadow;
+  padding: 24px;
+
+  h2 {
+    font-size: 18px;
+    margin: 0 0 20px;
+  }
+
+  // Used inside the floating (Document Picture-in-Picture) panel, which is a
+  // short, wide strip — the normal 24px card padding would eat most of it.
+  &.compact {
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+  }
+}

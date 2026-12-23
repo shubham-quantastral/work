@@ -1,0 +1,6 @@
+pandas
+pyarrow
+boto3
+s3fs
+matplotlib
+python-dotenv

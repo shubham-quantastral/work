@@ -1,0 +1,8 @@
+.env
+venv/
+one_hour_folder/
+one_day_folder/
+missing_symbols_report.csv
+__pycache__/
+*.pyc
+.DS_Store

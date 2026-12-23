@@ -1,0 +1,74 @@
+@use 'sass:color';
+@use 'variables' as v;
+
+.stepper {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid v.$card-border;
+  border-radius: v.$border-radius-control;
+  overflow: hidden;
+  background: #fff;
+
+  &.disabled {
+    background: v.$muted-bg;
+  }
+
+  &.compact {
+    input {
+      padding: 4px 6px;
+      font-size: 13px;
+    }
+
+    .stepper-buttons button {
+      width: 18px;
+      font-size: 7px;
+    }
+  }
+
+  input {
+    flex: 1;
+    border: none;
+    outline: none;
+    padding: 10px 12px;
+    font-size: 15px;
+    color: v.$text-primary;
+    background: transparent;
+    min-width: 0;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    appearance: textfield;
+  }
+
+  .stepper-buttons {
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid v.$card-border;
+
+    button {
+      flex: 1;
+      width: 28px;
+      border: none;
+      background: v.$muted-bg;
+      color: v.$muted-text;
+      font-size: 9px;
+      cursor: pointer;
+      line-height: 1;
+
+      &:hover:not(:disabled) {
+        background: color.adjust(v.$muted-bg, $lightness: -4%);
+      }
+
+      &:disabled {
+        cursor: not-allowed;
+      }
+
+      & + button {
+        border-top: 1px solid v.$card-border;
+      }
+    }
+  }
+}

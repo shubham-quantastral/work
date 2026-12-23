@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+
+.env
+
+venv/
+.venv/
+
+# local data cache (download_data.py) and backtest outputs (also on S3)
+data/
+result/
+logs/
+
+.~lock.*#
+.DS_Store

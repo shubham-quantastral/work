@@ -1,0 +1,7 @@
+<div class="toast-container">
+  @for (toast of toasts(); track toast.id) {
+    <div class="toast" [class.success]="toast.type === 'success'" [class.error]="toast.type === 'error'" (click)="dismiss(toast.id)">
+      {{ toast.message }}
+    </div>
+  }
+</div>

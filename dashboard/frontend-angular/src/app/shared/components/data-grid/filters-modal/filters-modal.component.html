@@ -1,0 +1,106 @@
+<div class="modal-overlay" [class.hidden]="!open">
+  <div class="modal-content glass-panel">
+    <div class="modal-header">
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <h3>Data Filters &amp; Grouping</h3>
+        <div style="display: flex; gap: 8px; border-left: 1px solid var(--glass-border); padding-left: 16px;">
+          <span style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase;">Presets:</span>
+          <button class="btn-text" style="font-size: 0.8rem;" (click)="applyPreset('account')">Account</button>
+          <button class="btn-text" style="font-size: 0.8rem;" (click)="applyPreset('strategy')">Strategy</button>
+          <button class="btn-text" style="font-size: 0.8rem;" (click)="applyPreset('account_strategy')">Acc + Strat</button>
+        </div>
+      </div>
+      <span class="close-modal" (click)="cancel()">✕</span>
+    </div>
+
+    <div class="modal-body">
+      <!-- Row Filters -->
+      <div class="filter-section">
+        <h4>1. Row Filters (WHERE)</h4>
+        <div class="filters-list">
+          @for (rule of filters; track $index) {
+            <div class="filter-row">
+              <select class="form-select" [(ngModel)]="rule.col">
+                @for (h of headers; track h) { <option [value]="h">{{ h }}</option> }
+              </select>
+              <select class="form-select" [(ngModel)]="rule.op">
+                <option value="eq">Equals</option>
+                <option value="neq">Not Eq</option>
+                <option value="contains">Contains</option>
+              </select>
+              <input type="text" class="form-input" [(ngModel)]="rule.val" placeholder="Required Target...">
+              <button class="btn-remove-rule" title="Delete Rule" (click)="removeFilterRow($index)">✕</button>
+            </div>
+          }
+        </div>
+        <button class="btn-text" style="margin-top: 8px;" (click)="addFilterRow()">+ Add Filter Rule</button>
+      </div>
+
+      <!-- Group By & Aggregation -->
+      <div class="filter-section">
+        <h4>2. Group By &amp; Aggregation</h4>
+        <div class="grouping-controls">
+          <label>Group By Columns:</label>
+          <div class="filters-list" style="margin-top: 8px;">
+            @for (col of groupBy; track $index) {
+              <div class="filter-row">
+                <select class="form-select" style="width: 100%; border-color: var(--accent-blue);" [(ngModel)]="groupBy[$index]">
+                  @for (h of headers; track h) { <option [value]="h">{{ h | humanize }}</option> }
+                </select>
+                <button class="btn-remove-rule" title="Delete Grouping" (click)="removeGroupByRow($index)">✕</button>
+              </div>
+            }
+          </div>
+          <button class="btn-text" style="margin-top: 8px;" (click)="addGroupByRow()">+ Add Group Column</button>
+        </div>
+        <div class="grouping-controls" style="margin-top:12px;">
+          <label>Metrics to Process:</label>
+          <div class="filters-list" style="margin-top: 8px;">
+            @for (rule of metrics; track $index) {
+              <div class="filter-row">
+                <select class="form-select" [(ngModel)]="rule.col">
+                  @for (h of headers; track h) { <option [value]="h">{{ h }}</option> }
+                </select>
+                <select class="form-select" [(ngModel)]="rule.func">
+                  <option value="sum">SUM</option>
+                  <option value="avg">AVG</option>
+                  <option value="max">MAX</option>
+                  <option value="min">MIN</option>
+                </select>
+                <button class="btn-remove-rule" title="Delete Metric" (click)="removeMetricRow($index)">✕</button>
+              </div>
+            }
+          </div>
+          <button class="btn-text" style="margin-top: 8px;" (click)="addMetricRow()">+ Add Metric</button>
+        </div>
+      </div>
+
+      <!-- Column Visibility -->
+      <div class="filter-section">
+        <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h4 style="margin: 0;">3. Column Visibility</h4>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn-text" (click)="selectAllColumns(true)">Select All</button>
+            <button class="btn-text" (click)="selectAllColumns(false)">Clear All</button>
+          </div>
+        </div>
+        <div class="columns-grid" style="max-height: 180px; overflow-y: auto; padding: 12px; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 6px;">
+          @for (h of headers; track h) {
+            <label class="checkbox-label">
+              <input type="checkbox" [checked]="!isHidden(h)" (change)="toggleColumn(h, $any($event.target).checked)">
+              {{ h | humanize }}
+            </label>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-logout" style="width: auto; padding: 8px 16px;" (click)="resetDefaults()">Reset Defaults</button>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn-logout" style="width: auto; padding: 8px 16px; border-color: var(--glass-border); color: var(--text-main);" (click)="cancel()">Cancel</button>
+        <button class="btn-primary btn-inline" style="padding: 8px 24px;" (click)="submit()">Apply &amp; Save</button>
+      </div>
+    </div>
+  </div>
+</div>

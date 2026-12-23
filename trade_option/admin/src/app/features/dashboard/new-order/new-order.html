@@ -1,0 +1,120 @@
+<div class="card new-order" [class.disabled]="disabled" [class.compact]="compact">
+  @if (compact) {
+    <div class="compact-row">
+      <div class="toggle-row compact">
+        <button type="button" class="toggle call" [class.active]="optionType === 'CE'" (click)="selectOptionType('CE')">CE</button>
+        <button type="button" class="toggle put" [class.active]="optionType === 'PE'" (click)="selectOptionType('PE')">PE</button>
+      </div>
+
+      <label class="field compact">
+        <span>Strike</span>
+        <app-stepper-input [(ngModel)]="strikePrice" name="strikePrice" [step]="instrument?.strikeStep ?? 50" [compact]="true" />
+      </label>
+
+      <label class="field compact">
+        <span>Lot</span>
+        <app-stepper-input [(ngModel)]="lots" name="lots" [step]="1" [min]="1" [compact]="true" />
+      </label>
+
+      <label class="field compact">
+        <span>Target</span>
+        <input type="number" [(ngModel)]="targetPoints" name="targetPoints" />
+      </label>
+
+      <label class="field compact">
+        <span>SL</span>
+        <input type="number" [(ngModel)]="stopLossPoints" name="stopLossPoints" />
+      </label>
+
+      <button
+        type="button"
+        class="submit compact"
+        [class.call]="optionType === 'CE'"
+        [class.put]="optionType === 'PE'"
+        [disabled]="disabled || submitting"
+        (click)="submit()"
+      >
+        {{ submitting ? '…' : ('BUY ' + optionType) }}
+      </button>
+    </div>
+  } @else {
+    <h2>New Order</h2>
+
+    <div class="toggle-row">
+      <button
+        type="button"
+        class="toggle call"
+        [class.active]="optionType === 'CE'"
+        (click)="selectOptionType('CE')"
+      >
+        CALL
+      </button>
+      <button
+        type="button"
+        class="toggle put"
+        [class.active]="optionType === 'PE'"
+        (click)="selectOptionType('PE')"
+      >
+        PUT
+      </button>
+    </div>
+
+    <label class="field">
+      <span>Strike Price</span>
+      <app-stepper-input [(ngModel)]="strikePrice" name="strikePrice" [step]="instrument?.strikeStep ?? 50" />
+    </label>
+
+    <label class="field">
+      <span>Lot</span>
+      <app-stepper-input [(ngModel)]="lots" name="lots" [step]="1" [min]="1" />
+    </label>
+
+    <label class="field readonly">
+      <span>Lot Size</span>
+      <div class="static-input">
+        {{ instrument?.lotSize ?? '—' }}
+        <span class="unit">Units</span>
+      </div>
+    </label>
+
+    <label class="field">
+      <span>Target (Points)</span>
+      <input type="number" [(ngModel)]="targetPoints" name="targetPoints" />
+    </label>
+
+    <label class="field">
+      <span>Stop Loss (Points)</span>
+      <input type="number" [(ngModel)]="stopLossPoints" name="stopLossPoints" />
+    </label>
+
+    <div class="info-strip">
+      <div>
+        <span class="label">Instrument</span>
+        <span class="value">{{ instrument?.instrument ?? '—' }}</span>
+      </div>
+      <div>
+        <span class="label">Expiry</span>
+        <span class="value">{{ instrument?.expiry ?? '—' }}</span>
+      </div>
+      <div>
+        <span class="label">Type</span>
+        <span class="value">{{ optionType }}</span>
+      </div>
+      <div>
+        <span class="label">Lot Size</span>
+        <span class="value">{{ instrument?.lotSize ?? '—' }}</span>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="submit"
+      [class.call]="optionType === 'CE'"
+      [class.put]="optionType === 'PE'"
+      [disabled]="disabled || submitting"
+      (click)="submit()"
+    >
+      {{ submitting ? 'PLACING…' : ('BUY ' + (optionType === 'CE' ? 'CALL' : 'PUT')) }}
+    </button>
+  }
+</div>

@@ -1,0 +1,11 @@
+.grouping-controls label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.grouping-controls + .grouping-controls {
+  margin-top: 12px;
+}

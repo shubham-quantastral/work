@@ -1,0 +1,24 @@
+<main class="login-container">
+  <div class="login-card glass-panel">
+    <h1>QuantAstral</h1>
+    <p>Internal Accounts Dashboard</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="input-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" formControlName="username" autocomplete="username" placeholder="Enter your username">
+      </div>
+
+      <div class="input-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" formControlName="password" autocomplete="current-password" placeholder="••••••••">
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="submitting" [style.background]="success ? 'var(--success)' : null">
+        {{ success ? 'Success!' : (submitting ? 'Authenticating...' : 'Authenticate') }}
+      </button>
+    </form>
+
+    <div class="error-message">{{ errorMessage }}</div>
+  </div>
+</main>

@@ -1,0 +1,21 @@
+services:
+
+  # ── Django backend (gunicorn) ──────────────────────────────────────────
+  # Standalone — no bundled nginx/frontend. Published directly on
+  # API_PORT; put a reverse proxy (see nginx.conf / the EC2 guide) or a
+  # cloud load balancer in front of it for TLS in production.
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${API_PORT:-8000}:8000"
+    healthcheck:
+      # /admin/login/ returns 200 without auth — confirms Django is alive
+      test: ["CMD-SHELL", "python -c 'import urllib.request; urllib.request.urlopen(\"http://localhost:8000/admin/login/\")' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s

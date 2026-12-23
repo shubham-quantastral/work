@@ -1,0 +1,8 @@
+boto3
+pandas
+numpy
+pyarrow
+scipy
+python-dotenv
+websockets>=13    # order_router uses websockets.sync.client
+requests          # Google Chat alerts

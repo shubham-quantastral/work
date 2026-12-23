@@ -1,0 +1,12 @@
+<div class="stepper" [class.disabled]="disabled" [class.compact]="compact()">
+  <input
+    type="number"
+    [value]="value"
+    [disabled]="disabled"
+    (input)="onInput($any($event.target).value)"
+  />
+  <div class="stepper-buttons">
+    <button type="button" (click)="increment()" [disabled]="disabled" aria-label="Increment">▲</button>
+    <button type="button" (click)="decrement()" [disabled]="disabled" aria-label="Decrement">▼</button>
+  </div>
+</div>

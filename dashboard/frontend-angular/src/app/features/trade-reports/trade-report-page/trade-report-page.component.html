@@ -1,0 +1,21 @@
+<div class="page-shell">
+  <div class="page-header">
+    <h1>{{ title }}</h1>
+  </div>
+
+  <div class="page-body">
+    <app-trade-report-controls [needs]="needs" (paramsChange)="paramsChange.emit($event)"></app-trade-report-controls>
+
+    <ng-content select="[summary]"></ng-content>
+
+    @if (controlsMessage) {
+      <div class="empty-state">{{ controlsMessage }}</div>
+    } @else if (loading) {
+      <div class="loading">Loading {{ title }}…</div>
+    } @else if (error) {
+      <div class="error-banner">{{ error }}</div>
+    } @else {
+      <app-data-grid [rows]="rows" [featureKey]="featureKey" [featureLabel]="title" [emptyMessage]="emptyMessage"></app-data-grid>
+    }
+  </div>
+</div>

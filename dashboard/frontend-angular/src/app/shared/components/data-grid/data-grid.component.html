@@ -1,0 +1,79 @@
+<div class="grid-toolbar">
+  <!-- Filters / Plot buttons hidden on every page; their modals stay wired up below. -->
+  <button class="btn-primary btn-inline" style="background: transparent; border: 1px solid rgba(34,197,94,0.6); color: #4ade80;"
+    [disabled]="displayRows.length === 0" (click)="downloadCsv()">⬇ Export CSV</button>
+  <span class="row-count">{{ displayRows.length }} row(s)</span>
+</div>
+
+<div class="table-wrapper glass-panel">
+  <table>
+    @if (visibleHeaders.length > 0) {
+      <thead>
+        <tr>
+          @for (h of visibleHeaders; track h) {
+            <th>
+              <div class="th-content" (click)="openHeaderMenu($event, h)">
+                <span>
+                  {{ h | humanize }}
+                  @if (filterConfig.sortCol === h) {
+                    <span style="color:var(--accent-blue)">{{ filterConfig.sortDir === 'asc' ? '▲' : '▼' }}</span>
+                  }
+                </span>
+                <span class="th-menu-icon" title="Menu">⋮</span>
+              </div>
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of displayRows; track $index; let ri = $index) {
+          <tr>
+            @for (h of visibleHeaders; track h; let ci = $index) {
+              <td>
+                @if (h === 'account_id') {
+                  <span class="account-badge">{{ row[h] }}</span>
+                } @else {
+                  <span [class]="cellCache[ri][ci].cls">{{ cellCache[ri][ci].text }}</span>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    } @else {
+      <thead><tr><th>No Data</th></tr></thead>
+      <tbody>
+        <tr><td style="text-align:center; padding: 40px; color: var(--text-muted);">{{ emptyMessage }}</td></tr>
+      </tbody>
+    }
+  </table>
+</div>
+
+<!-- Table Header Context Menu -->
+<div class="dropdown-menu" [class.show]="menuOpen" style="width: 240px; padding: 12px; position: fixed;"
+  [style.top.px]="menuTop" [style.left.px]="menuLeft" (click)="$event.stopPropagation()">
+  <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase;">Sort</div>
+  <div class="th-quick-action" (click)="applySort('asc')">▲ Sort Low to High</div>
+  <div class="th-quick-action" (click)="applySort('desc')">▼ Sort High to Low</div>
+  <hr style="border: none; border-top: 1px solid var(--glass-border); margin: 12px 0;">
+  <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase;">Quick Filter</div>
+  <select class="form-select" style="width: 100%; margin-bottom: 8px;" [(ngModel)]="quickOp">
+    <option value="eq">Equals</option>
+    <option value="neq">Not Equals</option>
+    <option value="contains">Contains</option>
+  </select>
+  <input type="text" class="form-input" style="width: 100%; box-sizing: border-box; margin-bottom: 12px;" placeholder="Value..." [(ngModel)]="quickVal">
+  <div style="display: flex; gap: 8px;">
+    <button class="btn-primary" style="flex: 1; padding: 6px;" (click)="applyQuickFilter()">Apply Filter</button>
+    <button class="btn-logout" style="flex: 1; border-color: var(--glass-border); color: var(--text-main); padding: 6px;" (click)="clearQuickFilter()">Clear Filter</button>
+  </div>
+</div>
+
+<app-filters-modal [open]="filtersModalOpen" [headers]="rawHeaders" [config]="filterConfig"
+  (apply)="onFiltersApply($event)" (closed)="filtersModalOpen = false"></app-filters-modal>
+
+<app-plot-modal [open]="plotModalOpen" [headers]="allDisplayHeaders" [config]="plotConfig"
+  (apply)="onPlotApply($event)" (closed)="plotModalOpen = false"></app-plot-modal>
+
+<app-chart-overlay [open]="chartOverlayOpen" [data]="displayRows" [config]="plotConfig" [featureLabel]="displayLabel"
+  (closed)="chartOverlayOpen = false"></app-chart-overlay>

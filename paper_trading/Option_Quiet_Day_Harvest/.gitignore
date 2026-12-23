@@ -1,0 +1,26 @@
+# Secrets
+.env
+
+# Vendored client framework (lives in test_execution / EC2, not this repo --
+# see config.SAMPLE_STRATEGY_PATH to point at wherever it's actually checked out)
+sample_strategy/
+
+# Generated at runtime -- local trade logs (also synced to S3)
+trades/
+paper_trades/
+
+# Real account roster (contains live broker client_ids) -- commit users.sample.csv only
+# users.csv
+
+# Runtime state: lock, harvest_state.json, orders_ledger.csv, order_responses.log
+state/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.venv/
+
+# Editor / OS
+.DS_Store
